@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STM32 Academy — Curso Completo con Simulador</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --border: #1e3a5f;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2e 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-chip {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #000;
+  }
+  .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+  .nav-pills { display: flex; gap: 6px; }
+  .nav-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+  .progress-bar-global {
+    height: 2px;
+    background: var(--surface2);
+  }
+  .progress-bar-fill {
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  /* HERO */
+  .hero {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4rem 2rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    font-family: var(--mono);
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:0.3; }
+  }
+  .hero h1 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 .line1 { color: var(--text); }
+  .hero h1 .line2 { color: var(--accent); }
+  .hero p {
+    font-size: 16px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-family: var(--sans);
+    font-weight: 400;
+  }
+  .hero-stats {
+    display: flex; gap: 2rem;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+  .hero-visual {
+    position: relative;
+  }
+  .chip-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .chip-diagram::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(0,212,255,0.05) 0%, transparent 70%);
+  }
+  .chip-svg { width: 100%; }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+    height: fit-content;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .sidebar-section { margin-bottom: 1rem; }
+  .sidebar-title {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 0 12px 8px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .sidebar-item:hover {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .sidebar-item.active {
+    background: rgba(0,212,255,0.08);
+    border-color: rgba(0,212,255,0.3);
+    color: var(--accent);
+  }
+  .sidebar-item.completed .item-icon { background: var(--green); }
+  .item-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .item-text { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .item-badge {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+  .badge-beginner { background: rgba(16,185,129,0.15); color: var(--green); }
+  .badge-intermediate { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-advanced { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-expert { background: rgba(124,58,237,0.15); color: #a78bfa; }
+
+  /* CONTENT */
+  .content-area { min-width: 0; }
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .module-card:hover { border-color: rgba(0,212,255,0.3); }
+  .module-header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    cursor: pointer;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .module-icon-big {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .module-meta { flex: 1; }
+  .module-level {
+    font-size: 10px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .module-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .module-desc { font-size: 14px; color: var(--text2); line-height: 1.6; font-weight: 400; }
+  .module-toggle {
+    font-size: 20px;
+    color: var(--text3);
+    transition: transform 0.3s;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .module-toggle.open { transform: rotate(180deg); color: var(--accent); }
+  .module-body { display: none; padding: 2rem; }
+  .module-body.open { display: block; }
+
+  /* CHIP IMAGE */
+  .module-image {
+    width: 100%;
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    position: relative;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .module-image svg { width: 100%; height: 100%; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    padding: 8px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text3);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* THEORY */
+  .theory-content p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+    font-weight: 400;
+  }
+  .info-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .info-box p { margin: 0; font-size: 13px; }
+  .warn-box {
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--yellow);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .warn-box p { margin: 0; font-size: 13px; color: #fbbf24; }
+  .concept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .concept-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .concept-card h4 { font-size: 13px; color: var(--accent); margin-bottom: 6px; font-family: var(--mono); }
+  .concept-card p { font-size: 12px; color: var(--text2); margin: 0; line-height: 1.6; }
+
+  /* CODE */
+  .code-block {
+    position: relative;
+    background: #050d1a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-filename {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .code-actions { display: flex; gap: 8px; }
+  .btn-small {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-small:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-wokwi {
+    background: rgba(255,107,53,0.1);
+    border-color: rgba(255,107,53,0.4);
+    color: var(--accent2);
+  }
+  .btn-wokwi:hover { background: rgba(255,107,53,0.2); border-color: var(--accent2); }
+  .code-body {
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: #cdd6f4;
+  }
+  .kw { color: #cba6f7; }
+  .fn { color: #89b4fa; }
+  .cm { color: #6c7086; font-style: italic; }
+  .str { color: #a6e3a1; }
+  .num { color: #fab387; }
+  .type { color: #f38ba8; }
+  .macro { color: #f9e2af; }
+
+  /* WOKWI EXPORT */
+  .wokwi-panel {
+    background: var(--surface2);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+  }
+  .wokwi-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .wokwi-logo {
+    width: 32px; height: 32px;
+    background: var(--accent2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+    font-family: var(--mono);
+  }
+  .wokwi-title { font-size: 15px; font-weight: 700; }
+  .wokwi-subtitle { font-size: 12px; color: var(--text3); }
+  .wokwi-steps {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .wokwi-step {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .wokwi-step-num {
+    width: 24px; height: 24px;
+    background: var(--accent2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+    margin: 0 auto 8px;
+  }
+  .wokwi-step p { font-size: 11px; color: var(--text2); }
+  .btn-export-wokwi {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #ff6b35, #ff4500);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-export-wokwi:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(255,107,53,0.4); }
+
+  /* PINOUT TABLE */
+  .pin-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono); }
+  .pin-table th { background: var(--surface2); color: var(--text3); padding: 8px 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+  .pin-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  .pin-table tr:hover td { background: var(--surface2); }
+  .pin-name { color: var(--accent); font-weight: 700; }
+  .pin-func { color: var(--accent2); }
+  .pin-volt { color: var(--green); }
+
+  /* LEVEL TAGS */
+  .level-beginner { color: var(--green); }
+  .level-intermediate { color: var(--yellow); }
+  .level-advanced { color: var(--red); }
+  .level-expert { color: #a78bfa; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--text3);
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .modal-close { background: none; border: none; color: var(--text3); font-size: 24px; cursor: pointer; }
+  .modal-close:hover { color: var(--text); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 2rem; }
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; }
+    .hero h1 { font-size: 36px; }
+    .concept-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-chip">STM</div>
+      <div class="logo-text"><span>STM32</span> Academy</div>
+    </div>
+    <nav class="nav-pills">
+      <button class="nav-pill active" onclick="scrollToSection('modules')">Módulos</button>
+      <button class="nav-pill" onclick="scrollToSection('pinout')">Pinout</button>
+      <button class="nav-pill" onclick="scrollToSection('resources')">Recursos</button>
+    </nav>
+  </div>
+  <div class="progress-bar-global">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-badge">● CURSO COMPLETO CON SIMULADOR WOKWI</div>
+    <h1>
+      <span class="line1">Domina el</span><br>
+      <span class="line2">STM32</span><br>
+      <span class="line1">desde cero</span>
+    </h1>
+    <p>De principiante a experto con ejemplos prácticos, simulación en tiempo real con Wokwi, y proyectos completos usando HAL library, FreeRTOS y periféricos avanzados.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Módulos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">48</div>
+        <div class="stat-label">Ejemplos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Simulable</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="chip-diagram">
+      <svg viewBox="0 0 400 280" class="chip-svg" xmlns="http://www.w3.org/2000/svg">
+        <!-- PCB background -->
+        <rect width="400" height="280" fill="#0a1628" rx="12"/>
+        <!-- Grid pattern -->
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e3a5f" stroke-width="0.5" opacity="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="400" height="280" fill="url(#grid)" rx="12"/>
+        <!-- PCB traces -->
+        <g stroke="#1a4a7a" stroke-width="2" fill="none" opacity="0.6">
+          <path d="M 20 140 L 80 140 L 80 80 L 160 80"/>
+          <path d="M 20 160 L 80 160 L 80 200 L 160 200"/>
+          <path d="M 380 140 L 320 140 L 320 80 L 240 80"/>
+          <path d="M 380 160 L 320 160 L 320 200 L 240 200"/>
+          <path d="M 200 20 L 200 60"/>
+          <path d="M 200 220 L 200 260"/>
+        </g>
+        <!-- STM32 chip body -->
+        <rect x="130" y="60" width="140" height="160" rx="4" fill="#1a2235" stroke="#00d4ff" stroke-width="1.5"/>
+        <!-- Chip pins left -->
+        <g fill="#00d4ff">
+          <rect x="118" y="75" width="12" height="6" rx="1"/>
+          <rect x="118" y="90" width="12" height="6" rx="1"/>
+          <rect x="118" y="105" width="12" height="6" rx="1"/>
+          <rect x="118" y="120" width="12" height="6" rx="1"/>
+          <rect x="118" y="135" width="12" height="6" rx="1"/>
+          <rect x="118" y="150" width="12" height="6" rx="1"/>
+          <rect x="118" y="165" width="12" height="6" rx="1"/>
+          <rect x="118" y="180" width="12" height="6" rx="1"/>
+          <rect x="118" y="195" width="12" height="6" rx="1"/>
+        </g>
+        <!-- Chip pins right -->
+        <g fill="#00d4ff">
+          <rect x="270" y="75" width="12" height="6" rx="1"/>
+          <rect x="270" y="90" width="12" height="6" rx="1"/>
+          <rect x="270" y="105" width="12" height="6" rx="1"/>
+          <rect x="270" y="120" width="12" height="6" rx="1"/>
+          <rect x="270" y="135" width="12" height="6" rx="1"/>
+          <rect x="270" y="150" width="12" height="6" rx="1"/>
+          <rect x="270" y="165" width="12" height="6" rx="1"/>
+          <rect x="270" y="180" width="12" height="6" rx="1"/>
+          <rect x="270" y="195" width="12" height="6" rx="1"/>
+        </g>
+        <!-- Chip pins top -->
+        <g fill="#7c3aed">
+          <rect x="148" y="48" width="6" height="12" rx="1"/>
+          <rect x="163" y="48" width="6" height="12" rx="1"/>
+          <rect x="178" y="48" width="6" height="12" rx="1"/>
+          <rect x="193" y="48" width="6" height="12" rx="1"/>
+          <rect x="208" y="48" width="6" height="12" rx="1"/>
+          <rect x="223" y="48" width="6" height="12" rx="1"/>
+          <rect x="238" y="48" width="6" height="12" rx="1"/>
+        </g>
+        <!-- Chip pins bottom -->
+        <g fill="#7c3aed">
+          <rect x="148" y="220" width="6" height="12" rx="1"/>
+          <rect x="163" y="220" width="6" height="12" rx="1"/>
+          <rect x="178" y="220" width="6" height="12" rx="1"/>
+          <rect x="193" y="220" width="6" height="12" rx="1"/>
+          <rect x="208" y="220" width="6" height="12" rx="1"/>
+          <rect x="223" y="220" width="6" height="12" rx="1"/>
+          <rect x="238" y="220" width="6" height="12" rx="1"/>
+        </g>
+        <!-- Chip notch -->
+        <circle cx="138" cy="68" r="4" fill="#0a1628" stroke="#00d4ff" stroke-width="1"/>
+        <!-- Chip label -->
+        <text x="200" y="120" text-anchor="middle" fill="#94a3b8" font-family="Space Mono" font-size="9" font-weight="700">STM32F103C8T6</text>
+        <text x="200" y="133" text-anchor="middle" fill="#00d4ff" font-family="Space Mono" font-size="8">ARM Cortex-M3</text>
+        <text x="200" y="146" text-anchor="middle" fill="#64748b" font-family="Space Mono" font-size="7">72 MHz | 64KB Flash</text>
+        <!-- Glow effect -->
+        <ellipse cx="200" cy="140" rx="50" ry="40" fill="none" stroke="#00d4ff" stroke-width="0.5" opacity="0.3"/>
+        <!-- Labels -->
+        <text x="40" y="138" fill="#64748b" font-family="Space Mono" font-size="8">GPIO</text>
+        <text x="40" y="163" fill="#64748b" font-family="Space Mono" font-size="8">UART</text>
+        <text x="330" y="138" fill="#64748b" font-family="Space Mono" font-size="8">SPI</text>
+        <text x="330" y="163" fill="#64748b" font-family="Space Mono" font-size="8">I2C</text>
+        <text x="192" y="38" fill="#64748b" font-family="Space Mono" font-size="8">ADC</text>
+        <text x="190" y="268" fill="#64748b" font-family="Space Mono" font-size="8">PWM</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<div class="main-layout" id="modules">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Nivel Principiante</div>
+      <div class="sidebar-item active" onclick="scrollToModule('mod1')">
+        <div class="item-icon">💡</div>
+        <div class="item-text">GPIO & LEDs</div>
+        <span class="item-badge badge-beginner">BÁSICO</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod2')">
+        <div class="item-icon">⏱</div>
+        <div class="item-text">Timers & PWM</div>
+        <span class="item-badge badge-beginner">BÁSICO</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod3')">
+        <div class="item-icon">📡</div>
+        <div class="item-text">UART Serial</div>
+        <span class="item-badge badge-beginner">BÁSICO</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Nivel Intermedio</div>
+      <div class="sidebar-item" onclick="scrollToModule('mod4')">
+        <div class="item-icon">📊</div>
+        <div class="item-text">ADC & Sensores</div>
+        <span class="item-badge badge-intermediate">MEDIO</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod5')">
+        <div class="item-icon">🔗</div>
+        <div class="item-text">I2C Protocol</div>
+        <span class="item-badge badge-intermediate">MEDIO</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod6')">
+        <div class="item-icon">⚡</div>
+        <div class="item-text">SPI Protocol</div>
+        <span class="item-badge badge-intermediate">MEDIO</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod7')">
+        <div class="item-icon">💾</div>
+        <div class="item-text">DMA Controller</div>
+        <span class="item-badge badge-intermediate">MEDIO</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Nivel Avanzado</div>
+      <div class="sidebar-item" onclick="scrollToModule('mod8')">
+        <div class="item-icon">⚙</div>
+        <div class="item-text">Interrupciones</div>
+        <span class="item-badge badge-advanced">AVANZ</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod9')">
+        <div class="item-icon">🧵</div>
+        <div class="item-text">FreeRTOS</div>
+        <span class="item-badge badge-advanced">AVANZ</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod10')">
+        <div class="item-icon">📶</div>
+        <div class="item-text">CAN Bus</div>
+        <span class="item-badge badge-advanced">AVANZ</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Nivel Experto</div>
+      <div class="sidebar-item" onclick="scrollToModule('mod11')">
+        <div class="item-icon">🌐</div>
+        <div class="item-text">USB HID</div>
+        <span class="item-badge badge-expert">EXPRT</span>
+      </div>
+      <div class="sidebar-item" onclick="scrollToModule('mod12')">
+        <div class="item-icon">🔒</div>
+        <div class="item-text">Bootloader</div>
+        <span class="item-badge badge-expert">EXPRT</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content-area">
+
+    <!-- MODULE 1: GPIO -->
+    <div class="module-card" id="mod1">
+      <div class="module-header" onclick="toggleModule('mod1')">
+        <div class="module-icon-big" style="background: rgba(16,185,129,0.15);">💡</div>
+        <div class="module-meta">
+          <div class="module-level level-beginner">● PRINCIPIANTE — MÓDULO 01</div>
+          <div class="module-title">GPIO: Entradas y Salidas Digitales</div>
+          <div class="module-desc">Controla pines digitales, LEDs, botones y señales usando la HAL library. El fundamento de todo proyecto STM32.</div>
+        </div>
+        <div class="module-toggle open" id="toggle-mod1">▼</div>
+      </div>
+      <div class="module-body open" id="body-mod1">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod1','teoria')">📖 Teoría</button>
+          <button class="tab-btn" onclick="switchTab('mod1','ejemplo1')">💡 LED Blink</button>
+          <button class="tab-btn" onclick="switchTab('mod1','ejemplo2')">🔘 Botón</button>
+          <button class="tab-btn" onclick="switchTab('mod1','wokwi')">🟠 Wokwi</button>
+        </div>
+
+        <div class="tab-panel active" id="mod1-teoria">
+          <div class="module-image">
+            <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+              <rect width="600" height="200" fill="#111827"/>
+              <!-- STM32 mini -->
+              <rect x="240" y="40" width="120" height="120" rx="4" fill="#1a2235" stroke="#00d4ff" stroke-width="1.5"/>
+              <text x="300" y="100" text-anchor="middle" fill="#94a3b8" font-family="Space Mono" font-size="9" font-weight="700">STM32</text>
+              <text x="300" y="113" text-anchor="middle" fill="#00d4ff" font-family="Space Mono" font-size="8">GPIO</text>
+              <!-- PA5 -->
+              <line x1="240" y1="70" x2="150" y2="70" stroke="#00d4ff" stroke-width="2"/>
+              <text x="145" y="67" text-anchor="end" fill="#00d4ff" font-family="Space Mono" font-size="10">PA5</text>
+              <!-- Resistor -->
+              <rect x="100" y="64" width="30" height="12" rx="2" fill="#1a2235" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="115" y="57" text-anchor="middle" fill="#f59e0b" font-family="Space Mono" font-size="8">220Ω</text>
+              <line x1="150" y1="70" x2="130" y2="70" stroke="#f59e0b" stroke-width="2"/>
+              <!-- LED -->
+              <polygon points="65,60 65,80 82,70" fill="none" stroke="#10b981" stroke-width="2"/>
+              <line x1="82" y1="60" x2="82" y2="80" stroke="#10b981" stroke-width="2"/>
+              <line x1="65" y1="70" x2="50" y2="70" stroke="#10b981" stroke-width="2"/>
+              <line x1="82" y1="70" x2="100" y2="70" stroke="#10b981" stroke-width="2"/>
+              <text x="75" y="50" text-anchor="middle" fill="#10b981" font-family="Space Mono" font-size="9">LED</text>
+              <!-- GND -->
+              <line x1="50" y1="70" x2="50" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="40" y1="150" x2="60" y2="150" stroke="#64748b" stroke-width="2"/>
+              <line x1="43" y1="154" x2="57" y2="154" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="46" y1="158" x2="54" y2="158" stroke="#64748b" stroke-width="1"/>
+              <text x="50" y="170" text-anchor="middle" fill="#64748b" font-family="Space Mono" font-size="9">GND</text>
+              <!-- Button on right -->
+              <line x1="360" y1="90" x2="430" y2="90" stroke="#7c3aed" stroke-width="2"/>
+              <text x="365" y="87" text-anchor="start" fill="#7c3aed" font-family="Space Mono" font-size="10">PC13</text>
+              <rect x="430" y="80" width="20" height="20" rx="3" fill="#1a2235" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="440" y="75" text-anchor="middle" fill="#7c3aed" font-family="Space Mono" font-size="9">BTN</text>
+              <line x1="450" y1="90" x2="500" y2="90" stroke="#7c3aed" stroke-width="2"/>
+              <line x1="500" y1="90" x2="500" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="490" y1="150" x2="510" y2="150" stroke="#64748b" stroke-width="2"/>
+              <!-- 3V3 -->
+              <line x1="440" y1="80" x2="440" y2="50" stroke="#ef4444" stroke-width="1.5"/>
+              <line x1="430" y1="50" x2="450" y2="50" stroke="#ef4444" stroke-width="2"/>
+              <text x="440" y="42" text-anchor="middle" fill="#ef4444" font-family="Space Mono" font-size="9">3V3</text>
+            </svg>
+          </div>
+          <div class="theory-content">
+            <p>El GPIO (General Purpose Input/Output) es el periférico más básico del STM32. Permite configurar pines físicos del microcontrolador como entradas (para leer señales externas) o salidas (para controlar dispositivos externos como LEDs, relés, etc.).</p>
+            <div class="info-box">
+              <p>💡 En el STM32F103 (Blue Pill), los pines GPIO están organizados en puertos: GPIOA, GPIOB, GPIOC, GPIOD. Cada puerto tiene hasta 16 pines numerados del 0 al 15.</p>
+            </div>
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4>GPIO_OUTPUT_PP</h4>
+                <p>Push-Pull: puede dar voltaje (HIGH) o conectar a tierra (LOW). Modo más común para LEDs y señales digitales.</p>
+              </div>
+              <div class="concept-card">
+                <h4>GPIO_OUTPUT_OD</h4>
+                <p>Open-Drain: solo puede conectar a tierra. Requiere resistencia pull-up externa. Usado en I2C y buses compartidos.</p>
+              </div>
+              <div class="concept-card">
+                <h4>GPIO_INPUT_PULLUP</h4>
+                <p>Entrada con resistencia interna a 3.3V. Pin lee HIGH cuando está flotando, LOW cuando se presiona botón a GND.</p>
+              </div>
+              <div class="concept-card">
+                <h4>GPIO_INPUT_PULLDOWN</h4>
+                <p>Entrada con resistencia interna a GND. Pin lee LOW cuando está flotando, HIGH cuando se conecta a 3.3V.</p>
+              </div>
+            </div>
+            <div class="warn-box">
+              <p>⚠ Los pines del STM32 operan a 3.3V. No conectes directamente señales de 5V sin un divisor de tensión o level shifter.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="mod1-ejemplo1">
+          <p style="color:var(--text2); font-size:14px; margin-bottom:1rem;">LED Blink clásico: hace parpadear el LED integrado en PA5 (o PC13 en Blue Pill) cada 500ms usando HAL_Delay.</p>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">main.c — LED Blink (STM32 HAL)</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_gpio1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('gpio_blink')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_gpio1"><span class="cm">/* STM32 GPIO — LED Blink con HAL Library */</span>
+<span class="cm">/* Placa: STM32F103C8T6 (Blue Pill) */</span>
+
+<span class="macro">#include</span> <span class="str">"main.h"</span>
+
+<span class="kw">void</span> <span class="fn">SystemClock_Config</span>(<span class="kw">void</span>);
+<span class="kw">static void</span> <span class="fn">MX_GPIO_Init</span>(<span class="kw">void</span>);
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>();
+  <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_GPIO_Init</span>();
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="cm">/* Encender LED en PA5 */</span>
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+    <span class="fn">HAL_Delay</span>(<span class="num">500</span>);  <span class="cm">/* Esperar 500ms */</span>
+
+    <span class="cm">/* Apagar LED */</span>
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+    <span class="fn">HAL_Delay</span>(<span class="num">500</span>);
+
+    <span class="cm">/* Alternativa: Toggle (más eficiente) */</span>
+    <span class="cm">/* HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5); */</span>
+  }
+}
+
+<span class="kw">static void</span> <span class="fn">MX_GPIO_Init</span>(<span class="kw">void</span>) {
+  GPIO_InitTypeDef GPIO_InitStruct = {<span class="num">0</span>};
+
+  <span class="cm">/* Habilitar clock del puerto GPIOA */</span>
+  <span class="fn">__HAL_RCC_GPIOA_CLK_ENABLE</span>();
+
+  <span class="cm">/* Configurar PA5 como salida Push-Pull */</span>
+  GPIO_InitStruct.Pin   = GPIO_PIN_5;
+  GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull  = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  <span class="fn">HAL_GPIO_Init</span>(GPIOA, &GPIO_InitStruct);
+}</pre></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="mod1-ejemplo2">
+          <p style="color:var(--text2); font-size:14px; margin-bottom:1rem;">Lee el estado de un botón en PC13 y controla un LED en PA5. Demuestra entrada con pull-up interno.</p>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">main.c — Botón + LED</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_gpio2')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('gpio_button')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_gpio2"><span class="cm">/* Botón en PC13 controla LED en PA5 */</span>
+<span class="cm">/* PC13 tiene pull-up interno — activo en LOW */</span>
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>();
+  <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_GPIO_Init</span>();
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="cm">/* Leer botón — retorna 0 cuando presionado */</span>
+    <span class="kw">if</span> (<span class="fn">HAL_GPIO_ReadPin</span>(GPIOC, GPIO_PIN_13) == GPIO_PIN_RESET) {
+      <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+    } <span class="kw">else</span> {
+      <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+    }
+    <span class="fn">HAL_Delay</span>(<span class="num">10</span>); <span class="cm">/* Debounce básico */</span>
+  }
+}
+
+<span class="kw">static void</span> <span class="fn">MX_GPIO_Init</span>(<span class="kw">void</span>) {
+  GPIO_InitTypeDef GPIO_InitStruct = {<span class="num">0</span>};
+
+  <span class="fn">__HAL_RCC_GPIOA_CLK_ENABLE</span>();
+  <span class="fn">__HAL_RCC_GPIOC_CLK_ENABLE</span>();
+
+  <span class="cm">/* PA5 — Salida para LED */</span>
+  GPIO_InitStruct.Pin   = GPIO_PIN_5;
+  GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull  = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  <span class="fn">HAL_GPIO_Init</span>(GPIOA, &GPIO_InitStruct);
+
+  <span class="cm">/* PC13 — Entrada con Pull-Up (botón a GND) */</span>
+  GPIO_InitStruct.Pin  = GPIO_PIN_13;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  <span class="fn">HAL_GPIO_Init</span>(GPIOC, &GPIO_InitStruct);
+}</pre></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="mod1-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div>
+                <div class="wokwi-title">Exportar a Wokwi Simulator</div>
+                <div class="wokwi-subtitle">Simula el circuito completo en el navegador — gratis</div>
+              </div>
+            </div>
+            <div class="wokwi-steps">
+              <div class="wokwi-step">
+                <div class="wokwi-step-num">1</div>
+                <p>Haz clic en "Abrir en Wokwi"</p>
+              </div>
+              <div class="wokwi-step">
+                <div class="wokwi-step-num">2</div>
+                <p>Proyecto se carga automáticamente</p>
+              </div>
+              <div class="wokwi-step">
+                <div class="wokwi-step-num">3</div>
+                <p>Presiona ▶ Play para simular</p>
+              </div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('gpio_blink')">
+              🟠 Abrir GPIO LED Blink en Wokwi
+            </button>
+            <p style="color:var(--text3); font-size:11px; margin-top:12px; text-align:center; font-family:var(--mono);">Incluye: STM32F103, LED, resistencia 220Ω — circuito pre-conectado</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2: TIMERS & PWM -->
+    <div class="module-card" id="mod2">
+      <div class="module-header" onclick="toggleModule('mod2')">
+        <div class="module-icon-big" style="background: rgba(245,158,11,0.1);">⏱</div>
+        <div class="module-meta">
+          <div class="module-level level-beginner">● PRINCIPIANTE — MÓDULO 02</div>
+          <div class="module-title">Timers & PWM</div>
+          <div class="module-desc">Genera señales PWM para servomotores, controla velocidad de motores DC y crea delays precisos con los timers de hardware.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod2">▼</div>
+      </div>
+      <div class="module-body" id="body-mod2">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod2','teoria')">📖 Teoría</button>
+          <button class="tab-btn" onclick="switchTab('mod2','ejemplo1')">💡 PWM LED</button>
+          <button class="tab-btn" onclick="switchTab('mod2','ejemplo2')">🔧 Servo</button>
+          <button class="tab-btn" onclick="switchTab('mod2','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod2-teoria">
+          <div class="module-image">
+            <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="600" height="180" fill="#111827"/>
+              <text x="20" y="25" fill="#94a3b8" font-family="Space Mono" font-size="10">Señal PWM — Duty Cycle Variable</text>
+              <!-- PWM 25% -->
+              <text x="20" y="50" fill="#7c3aed" font-family="Space Mono" font-size="9">25%</text>
+              <polyline points="60,60 60,40 80,40 80,60 140,60 140,40 160,40 160,60 220,60 220,40 240,40 240,60" fill="none" stroke="#7c3aed" stroke-width="2"/>
+              <!-- PWM 50% -->
+              <text x="20" y="95" fill="#00d4ff" font-family="Space Mono" font-size="9">50%</text>
+              <polyline points="60,105 60,85 110,85 110,105 170,105 170,85 220,85 220,105 270,105 270,85 320,85 320,105" fill="none" stroke="#00d4ff" stroke-width="2"/>
+              <!-- PWM 75% -->
+              <text x="20" y="140" fill="#10b981" font-family="Space Mono" font-size="9">75%</text>
+              <polyline points="60,150 60,130 135,130 135,150 180,150 180,130 255,130 255,150 300,150 300,130 375,130 375,150" fill="none" stroke="#10b981" stroke-width="2"/>
+              <!-- Labels -->
+              <text x="380" y="50" fill="#7c3aed" font-family="Space Mono" font-size="9">Brillo bajo</text>
+              <text x="380" y="95" fill="#00d4ff" font-family="Space Mono" font-size="9">Brillo medio</text>
+              <text x="380" y="140" fill="#10b981" font-family="Space Mono" font-size="9">Brillo alto</text>
+              <!-- Period marker -->
+              <line x1="60" y1="168" x2="220" y2="168" stroke="#64748b" stroke-width="1" marker-end="url(#arrow)"/>
+              <text x="130" y="178" text-anchor="middle" fill="#64748b" font-family="Space Mono" font-size="8">Periodo (T)</text>
+            </svg>
+          </div>
+          <div class="theory-content">
+            <p>El PWM (Pulse Width Modulation) usa los timers de hardware para generar señales digitales con frecuencia fija pero ancho de pulso variable. Esto permite controlar la potencia entregada a dispositivos como LEDs, motores y servos.</p>
+            <div class="info-box">
+              <p>💡 Fórmula: <strong>Frecuencia PWM = f_clk / ((PSC+1) × (ARR+1))</strong> donde PSC = Prescaler y ARR = Auto-Reload Register.</p>
+            </div>
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4>TIM_CHANNEL_x</h4>
+                <p>Cada timer tiene hasta 4 canales independientes. Cada canal se puede asignar a diferentes pines GPIO con función alternativa AF.</p>
+              </div>
+              <div class="concept-card">
+                <h4>CCR (Compare Register)</h4>
+                <p>Define el duty cycle. Si CCR=500 y ARR=999, el duty cycle es 50%. Cambia CCR en tiempo real para variar la salida.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod2-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">main.c — PWM Fade LED en PA6 (TIM3_CH1)</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_pwm1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('pwm_led')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_pwm1"><span class="cm">/* PWM Fade — LED en PA6 usando TIM3 Canal 1 */</span>
+<span class="cm">/* PSC=71, ARR=999 → Frecuencia = 72MHz/(72×1000) = 1kHz */</span>
+
+TIM_HandleTypeDef htim3;
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>();
+  <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_TIM3_Init</span>();
+
+  <span class="cm">/* Iniciar PWM en Canal 1 */</span>
+  <span class="fn">HAL_TIM_PWM_Start</span>(&htim3, TIM_CHANNEL_1);
+
+  <span class="kw">uint32_t</span> duty = <span class="num">0</span>;
+  <span class="kw">int</span> direction = <span class="num">1</span>;
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="cm">/* Ajustar duty cycle (0–999) */</span>
+    __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, duty);
+
+    duty += direction * <span class="num">5</span>;
+    <span class="kw">if</span> (duty >= <span class="num">999</span>) direction = -<span class="num">1</span>;
+    <span class="kw">if</span> (duty <= <span class="num">0</span>)   direction =  <span class="num">1</span>;
+
+    <span class="fn">HAL_Delay</span>(<span class="num">2</span>); <span class="cm">/* Efecto fade suave */</span>
+  }
+}
+
+<span class="kw">static void</span> <span class="fn">MX_TIM3_Init</span>(<span class="kw">void</span>) {
+  TIM_OC_InitTypeDef sConfigOC = {<span class="num">0</span>};
+
+  htim3.Instance               = TIM3;
+  htim3.Init.Prescaler         = <span class="num">71</span>;    <span class="cm">/* 72MHz / 72 = 1MHz */</span>
+  htim3.Init.CounterMode       = TIM_COUNTERMODE_UP;
+  htim3.Init.Period            = <span class="num">999</span>;   <span class="cm">/* 1MHz / 1000 = 1kHz */</span>
+  htim3.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+  <span class="fn">HAL_TIM_PWM_Init</span>(&htim3);
+
+  sConfigOC.OCMode     = TIM_OCMODE_PWM1;
+  sConfigOC.Pulse      = <span class="num">0</span>;
+  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+  <span class="fn">HAL_TIM_PWM_ConfigChannel</span>(&htim3, &sConfigOC, TIM_CHANNEL_1);
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod2-ejemplo2">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">servo.c — Control de Servo SG90 (50Hz PWM)</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_servo')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('pwm_servo')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_servo"><span class="cm">/* Servo SG90: 50Hz, pulso 0.5ms(0°) a 2.5ms(180°) */</span>
+<span class="cm">/* TIM2, PSC=1439, ARR=999 → 50Hz @ 72MHz */</span>
+
+<span class="cm">/* Función: Mover servo a ángulo deseado */</span>
+<span class="kw">void</span> <span class="fn">Servo_SetAngle</span>(<span class="kw">uint8_t</span> angle) {
+  <span class="cm">/* Mapear 0-180° a 50-250 (0.5ms-2.5ms en ticks) */</span>
+  <span class="kw">uint32_t</span> pulse = <span class="num">50</span> + (angle * <span class="num">200</span>) / <span class="num">180</span>;
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, pulse);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>();
+  <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_TIM2_Init</span>();
+  <span class="fn">HAL_TIM_PWM_Start</span>(&htim2, TIM_CHANNEL_1);
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="fn">Servo_SetAngle</span>(<span class="num">0</span>);    <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+    <span class="fn">Servo_SetAngle</span>(<span class="num">90</span>);   <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+    <span class="fn">Servo_SetAngle</span>(<span class="num">180</span>);  <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod2-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div>
+                <div class="wokwi-title">Simular PWM en Wokwi</div>
+                <div class="wokwi-subtitle">Incluye osciloscopio virtual para visualizar la señal</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:12px;">
+              <button class="btn-export-wokwi" style="flex:1;" onclick="exportWokwi('pwm_led')">🟠 PWM Fade LED</button>
+              <button class="btn-export-wokwi" style="flex:1; background:linear-gradient(135deg,#7c3aed,#5b21b6);" onclick="exportWokwi('pwm_servo')">🔧 Control Servo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 3: UART -->
+    <div class="module-card" id="mod3">
+      <div class="module-header" onclick="toggleModule('mod3')">
+        <div class="module-icon-big" style="background: rgba(0,212,255,0.1);">📡</div>
+        <div class="module-meta">
+          <div class="module-level level-beginner">● PRINCIPIANTE — MÓDULO 03</div>
+          <div class="module-title">UART / USART — Comunicación Serial</div>
+          <div class="module-desc">Envía y recibe datos por puerto serie. Debugging, comunicación con PC, módulos Bluetooth y GPS.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod3">▼</div>
+      </div>
+      <div class="module-body" id="body-mod3">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod3','ejemplo1')">💡 Printf Debug</button>
+          <button class="tab-btn" onclick="switchTab('mod3','ejemplo2')">📨 RX Interrupt</button>
+          <button class="tab-btn" onclick="switchTab('mod3','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod3-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">main.c — UART Printf Debug @ 115200 baud</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_uart1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('uart_debug')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_uart1"><span class="cm">/* UART1 en PA9(TX) PA10(RX) — 115200 8N1 */</span>
+<span class="cm">/* Redirige printf al puerto serie */</span>
+
+<span class="macro">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="macro">#include</span> <span class="str">&lt;string.h&gt;</span>
+
+UART_HandleTypeDef huart1;
+
+<span class="cm">/* Redirigir printf → UART */</span>
+<span class="kw">int</span> <span class="fn">__io_putchar</span>(<span class="kw">int</span> ch) {
+  <span class="fn">HAL_UART_Transmit</span>(&huart1, (<span class="kw">uint8_t</span>*)&ch, <span class="num">1</span>, HAL_MAX_DELAY);
+  <span class="kw">return</span> ch;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>();
+  <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="kw">uint32_t</span> counter = <span class="num">0</span>;
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="fn">printf</span>(<span class="str">"[STM32] Tick: %lu ms\r\n"</span>, <span class="fn">HAL_GetTick</span>());
+    <span class="fn">printf</span>(<span class="str">"Counter: %lu\r\n"</span>, counter++);
+    <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+  }
+}
+
+<span class="kw">static void</span> <span class="fn">MX_USART1_UART_Init</span>(<span class="kw">void</span>) {
+  huart1.Instance          = USART1;
+  huart1.Init.BaudRate     = <span class="num">115200</span>;
+  huart1.Init.WordLength   = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits     = UART_STOPBITS_1;
+  huart1.Init.Parity       = UART_PARITY_NONE;
+  huart1.Init.Mode         = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl    = UART_HWCONTROL_NONE;
+  <span class="fn">HAL_UART_Init</span>(&huart1);
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod3-ejemplo2">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">main.c — UART RX por Interrupción</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_uart2')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('uart_rx')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_uart2"><span class="cm">/* UART RX no bloqueante — Eco de caracteres */</span>
+
+<span class="kw">uint8_t</span> rx_byte;
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>();
+  <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="fn">printf</span>(<span class="str">"STM32 UART Ready!\r\n"</span>);
+
+  <span class="cm">/* Activar recepción por interrupción */</span>
+  <span class="fn">HAL_UART_Receive_IT</span>(&huart1, &rx_byte, <span class="num">1</span>);
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="cm">/* El procesamiento ocurre en el callback */</span>
+    <span class="fn">HAL_Delay</span>(<span class="num">100</span>);
+  }
+}
+
+<span class="cm">/* Callback — se ejecuta al recibir 1 byte */</span>
+<span class="kw">void</span> <span class="fn">HAL_UART_RxCpltCallback</span>(UART_HandleTypeDef *huart) {
+  <span class="kw">if</span> (huart->Instance == USART1) {
+    <span class="cm">/* Hacer eco del byte recibido */</span>
+    <span class="fn">HAL_UART_Transmit</span>(&huart1, &rx_byte, <span class="num">1</span>, <span class="num">10</span>);
+
+    <span class="cm">/* Reactivar recepción para el siguiente byte */</span>
+    <span class="fn">HAL_UART_Receive_IT</span>(&huart1, &rx_byte, <span class="num">1</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod3-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div>
+                <div class="wokwi-title">Simular UART en Wokwi</div>
+                <div class="wokwi-subtitle">Incluye terminal serie virtual integrado</div>
+              </div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('uart_debug')">🟠 Abrir UART Debug en Wokwi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 4: ADC -->
+    <div class="module-card" id="mod4">
+      <div class="module-header" onclick="toggleModule('mod4')">
+        <div class="module-icon-big" style="background: rgba(245,158,11,0.1);">📊</div>
+        <div class="module-meta">
+          <div class="module-level level-intermediate">● INTERMEDIO — MÓDULO 04</div>
+          <div class="module-title">ADC & Sensores Analógicos</div>
+          <div class="module-desc">Lee sensores de temperatura, luz (LDR), potenciómetros y cualquier señal analógica de 0–3.3V con el ADC de 12 bits.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod4">▼</div>
+      </div>
+      <div class="module-body" id="body-mod4">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod4','teoria')">📖 Teoría</button>
+          <button class="tab-btn" onclick="switchTab('mod4','ejemplo1')">🌡 Temperatura</button>
+          <button class="tab-btn" onclick="switchTab('mod4','ejemplo2')">🔆 LDR</button>
+          <button class="tab-btn" onclick="switchTab('mod4','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod4-teoria">
+          <div class="theory-content">
+            <p>El ADC (Analog-to-Digital Converter) del STM32F103 es de 12 bits, lo que da una resolución de 4096 niveles (0–4095). Con VCC de 3.3V, cada nivel equivale a aproximadamente 0.8mV.</p>
+            <div class="info-box">
+              <p>💡 Fórmula conversión: <strong>Voltaje = (ADC_Value / 4095) × 3.3V</strong></p>
+            </div>
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4>Resolución 12-bit</h4>
+                <p>4096 niveles. Precisión de ~0.8mV. El STM32 también soporta 6, 8 y 10 bits para conversiones más rápidas.</p>
+              </div>
+              <div class="concept-card">
+                <h4>Multi-canal</h4>
+                <p>Hasta 16 canales externos + 2 internos (temperatura interna y VREF). Se pueden escanear en secuencia automáticamente.</p>
+              </div>
+              <div class="concept-card">
+                <h4>DMA Transfer</h4>
+                <p>El ADC puede usar DMA para llenar un buffer automáticamente sin intervención del CPU. Ideal para muestreo continuo.</p>
+              </div>
+              <div class="concept-card">
+                <h4>Sample Time</h4>
+                <p>Tiempo de muestreo configurable: 1.5 a 239.5 ciclos. Mayor tiempo = más preciso pero más lento.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod4-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">adc_temp.c — Sensor NTC 10K en PA0</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_adc1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('adc_temp')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_adc1"><span class="cm">/* Termistor NTC 10K en PA0 (ADC1 Canal 0) */</span>
+<span class="cm">/* Divisor de tensión: VCC → R1(10K) → PA0 → NTC → GND */</span>
+
+<span class="macro">#include</span> <span class="str">&lt;math.h&gt;</span>
+
+ADC_HandleTypeDef hadc1;
+
+<span class="cm">/* Constantes NTC */</span>
+<span class="macro">#define</span> SERIES_RESISTOR   <span class="num">10000.0f</span>
+<span class="macro">#define</span> NOMINAL_RESISTANCE <span class="num">10000.0f</span>
+<span class="macro">#define</span> NOMINAL_TEMP       <span class="num">25.0f</span>
+<span class="macro">#define</span> B_COEFFICIENT      <span class="num">3950.0f</span>
+
+<span class="kw">float</span> <span class="fn">ReadTemperature</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_ADC_Start</span>(&hadc1);
+  <span class="fn">HAL_ADC_PollForConversion</span>(&hadc1, <span class="num">100</span>);
+  <span class="kw">uint32_t</span> raw = <span class="fn">HAL_ADC_GetValue</span>(&hadc1);
+
+  <span class="cm">/* Calcular resistencia NTC */</span>
+  <span class="kw">float</span> voltage  = (raw / <span class="num">4095.0f</span>) * <span class="num">3.3f</span>;
+  <span class="kw">float</span> ntc_ohms = SERIES_RESISTOR * voltage / (<span class="num">3.3f</span> - voltage);
+
+  <span class="cm">/* Ecuación Steinhart-Hart simplificada */</span>
+  <span class="kw">float</span> steinhart = ntc_ohms / NOMINAL_RESISTANCE;
+  steinhart = <span class="fn">log</span>(steinhart) / B_COEFFICIENT;
+  steinhart += <span class="num">1.0f</span> / (NOMINAL_TEMP + <span class="num">273.15f</span>);
+
+  <span class="kw">return</span> (<span class="num">1.0f</span> / steinhart) - <span class="num">273.15f</span>;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_ADC1_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="kw">float</span> temp = <span class="fn">ReadTemperature</span>();
+    <span class="fn">printf</span>(<span class="str">"Temperatura: %.1f °C\r\n"</span>, temp);
+    <span class="fn">HAL_Delay</span>(<span class="num">500</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod4-ejemplo2">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">ldr.c — Sensor de luz LDR + LED auto</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_ldr')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('adc_ldr')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_ldr"><span class="cm">/* LDR en PA1 — Encender LED cuando hay oscuridad */</span>
+<span class="macro">#define</span> DARK_THRESHOLD <span class="num">2000</span>  <span class="cm">/* ~1.6V */</span>
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_ADC1_Init</span>(); <span class="fn">MX_GPIO_Init</span>();
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="fn">HAL_ADC_Start</span>(&hadc1);
+    <span class="fn">HAL_ADC_PollForConversion</span>(&hadc1, <span class="num">100</span>);
+    <span class="kw">uint32_t</span> ldr_val = <span class="fn">HAL_ADC_GetValue</span>(&hadc1);
+
+    <span class="fn">printf</span>(<span class="str">"LDR: %lu (%.2f V)\r\n"</span>,
+           ldr_val, (ldr_val/<span class="num">4095.0f</span>)*<span class="num">3.3f</span>);
+
+    <span class="cm">/* Bajo valor = mucha luz | Alto valor = oscuro */</span>
+    <span class="kw">if</span> (ldr_val > DARK_THRESHOLD) {
+      <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+    } <span class="kw">else</span> {
+      <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+    }
+    <span class="fn">HAL_Delay</span>(<span class="num">200</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod4-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular Sensores ADC</div><div class="wokwi-subtitle">Potenciómetro virtual incluido en Wokwi</div></div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <button class="btn-export-wokwi" style="flex:1;" onclick="exportWokwi('adc_temp')">🌡 Temperatura NTC</button>
+              <button class="btn-export-wokwi" style="flex:1;background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="exportWokwi('adc_ldr')">🔆 Sensor LDR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 5: I2C -->
+    <div class="module-card" id="mod5">
+      <div class="module-header" onclick="toggleModule('mod5')">
+        <div class="module-icon-big" style="background: rgba(124,58,237,0.15);">🔗</div>
+        <div class="module-meta">
+          <div class="module-level level-intermediate">● INTERMEDIO — MÓDULO 05</div>
+          <div class="module-title">I2C — Protocolo de 2 hilos</div>
+          <div class="module-desc">Comunica el STM32 con sensores como BME280, MPU6050, OLED SSD1306 y memorias EEPROM usando solo 2 líneas: SDA y SCL.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod5">▼</div>
+      </div>
+      <div class="module-body" id="body-mod5">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod5','ejemplo1')">🌡 BME280</button>
+          <button class="tab-btn" onclick="switchTab('mod5','ejemplo2')">📺 OLED</button>
+          <button class="tab-btn" onclick="switchTab('mod5','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod5-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">bme280.c — Sensor Temp/Hum/Presión vía I2C</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_i2c1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('i2c_bme280')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_i2c1"><span class="cm">/* BME280 en I2C1 (PB6=SCL, PB7=SDA) */</span>
+<span class="cm">/* Dirección I2C: 0x76 (SDO a GND) o 0x77 (SDO a VCC) */</span>
+
+<span class="macro">#define</span> BME280_ADDR    (0x76 << <span class="num">1</span>)
+<span class="macro">#define</span> REG_CHIP_ID    <span class="num">0xD0</span>
+<span class="macro">#define</span> REG_CTRL_HUM   <span class="num">0xF2</span>
+<span class="macro">#define</span> REG_CTRL_MEAS  <span class="num">0xF4</span>
+<span class="macro">#define</span> REG_DATA_START <span class="num">0xF7</span>
+
+I2C_HandleTypeDef hi2c1;
+
+<span class="kw">void</span> <span class="fn">BME280_Write</span>(<span class="kw">uint8_t</span> reg, <span class="kw">uint8_t</span> val) {
+  <span class="kw">uint8_t</span> buf[<span class="num">2</span>] = {reg, val};
+  <span class="fn">HAL_I2C_Master_Transmit</span>(&hi2c1, BME280_ADDR, buf, <span class="num">2</span>, <span class="num">100</span>);
+}
+
+<span class="kw">void</span> <span class="fn">BME280_Read</span>(<span class="kw">uint8_t</span> reg, <span class="kw">uint8_t</span>* data, <span class="kw">uint16_t</span> len) {
+  <span class="fn">HAL_I2C_Master_Transmit</span>(&hi2c1, BME280_ADDR, &reg, <span class="num">1</span>, <span class="num">100</span>);
+  <span class="fn">HAL_I2C_Master_Receive</span>(&hi2c1, BME280_ADDR, data, len, <span class="num">100</span>);
+}
+
+<span class="kw">void</span> <span class="fn">BME280_Init</span>(<span class="kw">void</span>) {
+  <span class="fn">BME280_Write</span>(REG_CTRL_HUM,  <span class="num">0x01</span>); <span class="cm">/* Humidity x1 */</span>
+  <span class="fn">BME280_Write</span>(REG_CTRL_MEAS, <span class="num">0x27</span>); <span class="cm">/* Temp+Press x1, Normal */</span>
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_I2C1_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+  <span class="fn">BME280_Init</span>();
+
+  <span class="kw">uint8_t</span> raw_data[<span class="num">8</span>];
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="fn">BME280_Read</span>(REG_DATA_START, raw_data, <span class="num">8</span>);
+    <span class="cm">/* Procesar datos crudos (requiere calibración del sensor) */</span>
+    <span class="fn">printf</span>(<span class="str">"Raw: P=%02X%02X T=%02X%02X\r\n"</span>,
+           raw_data[<span class="num">0</span>], raw_data[<span class="num">1</span>], raw_data[<span class="num">3</span>], raw_data[<span class="num">4</span>]);
+    <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod5-ejemplo2">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">ssd1306.c — Display OLED 128x64 vía I2C</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_oled')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('i2c_oled')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_oled"><span class="cm">/* OLED SSD1306 128x64 — usando librería ssd1306.h */</span>
+<span class="cm">/* Disponible en STM32 HAL SSD1306 library (GitHub) */</span>
+
+<span class="macro">#include</span> <span class="str">"ssd1306.h"</span>
+<span class="macro">#include</span> <span class="str">"fonts.h"</span>
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_I2C1_Init</span>();
+
+  <span class="cm">/* Inicializar display */</span>
+  <span class="fn">SSD1306_Init</span>();
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="fn">SSD1306_Clear</span>();
+
+    <span class="cm">/* Dibujar texto */</span>
+    <span class="fn">SSD1306_GotoXY</span>(<span class="num">10</span>, <span class="num">10</span>);
+    <span class="fn">SSD1306_Puts</span>(<span class="str">"STM32 OLED"</span>, &Font_11x18, <span class="num">1</span>);
+
+    <span class="fn">SSD1306_GotoXY</span>(<span class="num">10</span>, <span class="num">35</span>);
+    <span class="fn">SSD1306_Puts</span>(<span class="str">"Hello World!"</span>, &Font_7x10, <span class="num">1</span>);
+
+    <span class="cm">/* Dibujar un rectángulo */</span>
+    <span class="fn">SSD1306_DrawRectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">127</span>, <span class="num">63</span>, <span class="num">1</span>);
+
+    <span class="cm">/* Mostrar en pantalla */</span>
+    <span class="fn">SSD1306_UpdateScreen</span>();
+
+    <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod5-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular I2C en Wokwi</div><div class="wokwi-subtitle">OLED y sensores I2C disponibles</div></div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <button class="btn-export-wokwi" style="flex:1;" onclick="exportWokwi('i2c_bme280')">🌡 BME280</button>
+              <button class="btn-export-wokwi" style="flex:1;background:linear-gradient(135deg,#7c3aed,#5b21b6);" onclick="exportWokwi('i2c_oled')">📺 OLED SSD1306</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 6: SPI -->
+    <div class="module-card" id="mod6">
+      <div class="module-header" onclick="toggleModule('mod6')">
+        <div class="module-icon-big" style="background: rgba(239,68,68,0.1);">⚡</div>
+        <div class="module-meta">
+          <div class="module-level level-intermediate">● INTERMEDIO — MÓDULO 06</div>
+          <div class="module-title">SPI — Interfaz Serial de Alta Velocidad</div>
+          <div class="module-desc">Comunica el STM32 con displays TFT, memorias flash SD, DACs y sensores de alta velocidad con hasta 36 Mbps.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod6">▼</div>
+      </div>
+      <div class="module-body" id="body-mod6">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod6','ejemplo1')">💾 Flash W25Q</button>
+          <button class="tab-btn" onclick="switchTab('mod6','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod6-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">w25q.c — Memoria Flash SPI W25Q64</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_spi1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('spi_flash')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_spi1"><span class="cm">/* W25Q64 Flash en SPI1 (PA5=SCK PA6=MISO PA7=MOSI PA4=CS) */</span>
+
+SPI_HandleTypeDef hspi1;
+
+<span class="macro">#define</span> CS_LOW()  <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET)
+<span class="macro">#define</span> CS_HIGH() <span class="fn">HAL_GPIO_WritePin</span>(GPIOA, GPIO_PIN_4, GPIO_PIN_SET)
+
+<span class="kw">uint8_t</span> <span class="fn">W25Q_ReadID</span>(<span class="kw">void</span>) {
+  <span class="kw">uint8_t</span> cmd = <span class="num">0x90</span>;
+  <span class="kw">uint8_t</span> dummy[<span class="num">3</span>] = {<span class="num">0</span>};
+  <span class="kw">uint8_t</span> ids[<span class="num">2</span>];
+
+  <span class="fn">CS_LOW</span>();
+  <span class="fn">HAL_SPI_Transmit</span>(&hspi1, &cmd, <span class="num">1</span>, <span class="num">100</span>);
+  <span class="fn">HAL_SPI_Transmit</span>(&hspi1, dummy, <span class="num">3</span>, <span class="num">100</span>);
+  <span class="fn">HAL_SPI_Receive</span>(&hspi1, ids, <span class="num">2</span>, <span class="num">100</span>);
+  <span class="fn">CS_HIGH</span>();
+  <span class="kw">return</span> ids[<span class="num">1</span>]; <span class="cm">/* Device ID */</span>
+}
+
+<span class="kw">void</span> <span class="fn">W25Q_WriteEnable</span>(<span class="kw">void</span>) {
+  <span class="kw">uint8_t</span> cmd = <span class="num">0x06</span>;
+  <span class="fn">CS_LOW</span>();
+  <span class="fn">HAL_SPI_Transmit</span>(&hspi1, &cmd, <span class="num">1</span>, <span class="num">100</span>);
+  <span class="fn">CS_HIGH</span>();
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_SPI1_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="kw">uint8_t</span> dev_id = <span class="fn">W25Q_ReadID</span>();
+  <span class="fn">printf</span>(<span class="str">"W25Q ID: 0x%02X\r\n"</span>, dev_id);
+  <span class="cm">/* 0x16 = W25Q64, 0x14 = W25Q16 */</span>
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod6-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular SPI en Wokwi</div></div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('spi_flash')">🟠 W25Q Flash SPI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 9: FreeRTOS -->
+    <div class="module-card" id="mod7">
+      <div class="module-header" onclick="toggleModule('mod7')">
+        <div class="module-icon-big" style="background: rgba(124,58,237,0.1);">💾</div>
+        <div class="module-meta">
+          <div class="module-level level-intermediate">● INTERMEDIO — MÓDULO 07</div>
+          <div class="module-title">DMA Controller</div>
+          <div class="module-desc">Transfiere datos entre periféricos y memoria sin CPU. ADC continuo, UART DMA y transferencias de alta velocidad.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod7">▼</div>
+      </div>
+      <div class="module-body" id="body-mod7">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod7','ejemplo1')">📊 ADC+DMA</button>
+          <button class="tab-btn" onclick="switchTab('mod7','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod7-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">adc_dma.c — ADC multi-canal con DMA</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_dma1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('dma_adc')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_dma1"><span class="cm">/* ADC1 + DMA — Leer 4 canales simultáneamente */</span>
+<span class="cm">/* Canales: PA0, PA1, PA2, PA3 → buffer[0..3] */</span>
+
+<span class="kw">uint32_t</span> adc_buffer[<span class="num">4</span>];
+<span class="kw">volatile uint8_t</span> adc_done = <span class="num">0</span>;
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_DMA_Init</span>(); <span class="fn">MX_ADC1_Init</span>();
+  <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="cm">/* Iniciar ADC con DMA — automático y continuo */</span>
+  <span class="fn">HAL_ADC_Start_DMA</span>(&hadc1, adc_buffer, <span class="num">4</span>);
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="kw">if</span> (adc_done) {
+      adc_done = <span class="num">0</span>;
+      <span class="kw">float</span> v0 = adc_buffer[<span class="num">0</span>] * <span class="num">3.3f</span> / <span class="num">4095.0f</span>;
+      <span class="kw">float</span> v1 = adc_buffer[<span class="num">1</span>] * <span class="num">3.3f</span> / <span class="num">4095.0f</span>;
+      <span class="fn">printf</span>(<span class="str">"PA0:%.2fV PA1:%.2fV PA2:%lu PA3:%lu\r\n"</span>,
+             v0, v1, adc_buffer[<span class="num">2</span>], adc_buffer[<span class="num">3</span>]);
+    }
+    <span class="fn">HAL_Delay</span>(<span class="num">200</span>);
+  }
+}
+
+<span class="cm">/* Callback — se llama cuando DMA completa una transferencia */</span>
+<span class="kw">void</span> <span class="fn">HAL_ADC_ConvCpltCallback</span>(ADC_HandleTypeDef* hadc) {
+  <span class="kw">if</span> (hadc->Instance == ADC1) {
+    adc_done = <span class="num">1</span>;
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod7-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular DMA en Wokwi</div></div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('dma_adc')">🟠 ADC Multi-canal DMA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 8: INTERRUPTS -->
+    <div class="module-card" id="mod8">
+      <div class="module-header" onclick="toggleModule('mod8')">
+        <div class="module-icon-big" style="background: rgba(239,68,68,0.12);">⚙</div>
+        <div class="module-meta">
+          <div class="module-level level-advanced">● AVANZADO — MÓDULO 08</div>
+          <div class="module-title">Interrupciones EXTI & NVIC</div>
+          <div class="module-desc">Responde a eventos externos en microsegundos. EXTI para pines, NVIC para prioridades y interrupciones anidadas.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod8">▼</div>
+      </div>
+      <div class="module-body" id="body-mod8">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod8','ejemplo1')">⚡ EXTI Botón</button>
+          <button class="tab-btn" onclick="switchTab('mod8','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod8-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">exti.c — Botón por Interrupción EXTI</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_exti')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('exti_button')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_exti"><span class="cm">/* Botón en PA0 — Interrupción en flanco descendente */</span>
+<span class="cm">/* No bloquea el CPU — latencia < 1μs */</span>
+
+<span class="kw">volatile uint32_t</span> button_count = <span class="num">0</span>;
+<span class="kw">volatile uint32_t</span> last_press = <span class="num">0</span>;
+
+<span class="cm">/* GPIO PA0 configurado como EXTI0 */</span>
+<span class="kw">void</span> <span class="fn">MX_GPIO_Init</span>(<span class="kw">void</span>) {
+  GPIO_InitTypeDef GPIO_InitStruct = {<span class="num">0</span>};
+  <span class="fn">__HAL_RCC_GPIOA_CLK_ENABLE</span>();
+
+  GPIO_InitStruct.Pin  = GPIO_PIN_0;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING; <span class="cm">/* Flanco bajada */</span>
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  <span class="fn">HAL_GPIO_Init</span>(GPIOA, &GPIO_InitStruct);
+
+  <span class="cm">/* Configurar prioridad y habilitar interrupción */</span>
+  <span class="fn">HAL_NVIC_SetPriority</span>(EXTI0_IRQn, <span class="num">0</span>, <span class="num">0</span>);
+  <span class="fn">HAL_NVIC_EnableIRQ</span>(EXTI0_IRQn);
+}
+
+<span class="cm">/* ISR — Interrupción EXTI0 */</span>
+<span class="kw">void</span> <span class="fn">EXTI0_IRQHandler</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_GPIO_EXTI_IRQHandler</span>(GPIO_PIN_0);
+}
+
+<span class="cm">/* Callback procesado desde el handler */</span>
+<span class="kw">void</span> <span class="fn">HAL_GPIO_EXTI_Callback</span>(<span class="kw">uint16_t</span> GPIO_Pin) {
+  <span class="kw">if</span> (GPIO_Pin == GPIO_PIN_0) {
+    <span class="kw">uint32_t</span> now = <span class="fn">HAL_GetTick</span>();
+    <span class="kw">if</span> (now - last_press > <span class="num">50</span>) { <span class="cm">/* Debounce 50ms */</span>
+      button_count++;
+      last_press = now;
+      <span class="fn">HAL_GPIO_TogglePin</span>(GPIOC, GPIO_PIN_13);
+    }
+  }
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_GPIO_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="fn">printf</span>(<span class="str">"Pulsaciones: %lu\r\n"</span>, button_count);
+    <span class="fn">HAL_Delay</span>(<span class="num">1000</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod8-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular Interrupciones EXTI</div></div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('exti_button')">🟠 EXTI Botón</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 9: FreeRTOS -->
+    <div class="module-card" id="mod9">
+      <div class="module-header" onclick="toggleModule('mod9')">
+        <div class="module-icon-big" style="background: rgba(239,68,68,0.1);">🧵</div>
+        <div class="module-meta">
+          <div class="module-level level-advanced">● AVANZADO — MÓDULO 09</div>
+          <div class="module-title">FreeRTOS — Sistema Operativo en Tiempo Real</div>
+          <div class="module-desc">Crea múltiples tareas concurrentes, colas de mensajes, semáforos y mutexes para aplicaciones complejas y robustas.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod9">▼</div>
+      </div>
+      <div class="module-body" id="body-mod9">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod9','teoria')">📖 Teoría</button>
+          <button class="tab-btn" onclick="switchTab('mod9','ejemplo1')">🧵 Multitarea</button>
+          <button class="tab-btn" onclick="switchTab('mod9','ejemplo2')">📬 Queue</button>
+          <button class="tab-btn" onclick="switchTab('mod9','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod9-teoria">
+          <div class="theory-content">
+            <p>FreeRTOS es un sistema operativo de tiempo real (RTOS) open-source para microcontroladores. Permite dividir el programa en tareas independientes que se ejecutan "simultáneamente" mediante un scheduler preemptivo.</p>
+            <div class="info-box">
+              <p>💡 FreeRTOS viene integrado en STM32CubeIDE como middleware. Habilitarlo es tan simple como activarlo en el .ioc y configurar las tareas.</p>
+            </div>
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4>Task (Tarea)</h4>
+                <p>Función que se ejecuta indefinidamente. El scheduler la interrumpe para dar tiempo a otras tareas según su prioridad.</p>
+              </div>
+              <div class="concept-card">
+                <h4>Queue (Cola)</h4>
+                <p>Buffer FIFO thread-safe para pasar datos entre tareas. La tarea productora escribe, la consumidora lee sin condiciones de carrera.</p>
+              </div>
+              <div class="concept-card">
+                <h4>Semaphore</h4>
+                <p>Mecanismo de sincronización. Un semáforo binario puede "despertar" una tarea desde una ISR de forma segura.</p>
+              </div>
+              <div class="concept-card">
+                <h4>Mutex</h4>
+                <p>Exclusión mutua: protege recursos compartidos (UART, SPI bus) entre tareas. Solo una tarea puede acceder a la vez.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod9-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">freertos_tasks.c — 3 Tareas Paralelas</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_rtos1')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('rtos_tasks')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_rtos1"><span class="cm">/* FreeRTOS — 3 tareas concurrentes con CMSIS-RTOS v2 */</span>
+
+<span class="macro">#include</span> <span class="str">"FreeRTOS.h"</span>
+<span class="macro">#include</span> <span class="str">"task.h"</span>
+<span class="macro">#include</span> <span class="str">"cmsis_os.h"</span>
+
+<span class="cm">/* Handles de tareas */</span>
+osThreadId_t ledTaskHandle;
+osThreadId_t uartTaskHandle;
+osThreadId_t sensorTaskHandle;
+
+<span class="cm">/* Tarea 1: Parpadeo LED cada 200ms */</span>
+<span class="kw">void</span> <span class="fn">LedTask</span>(<span class="kw">void</span>* arg) {
+  <span class="kw">while</span>(<span class="num">1</span>) {
+    <span class="fn">HAL_GPIO_TogglePin</span>(GPIOA, GPIO_PIN_5);
+    <span class="fn">osDelay</span>(<span class="num">200</span>);
+  }
+}
+
+<span class="cm">/* Tarea 2: Enviar datos UART cada 1s */</span>
+<span class="kw">void</span> <span class="fn">UartTask</span>(<span class="kw">void</span>* arg) {
+  <span class="kw">uint32_t</span> tick = <span class="num">0</span>;
+  <span class="kw">while</span>(<span class="num">1</span>) {
+    <span class="fn">printf</span>(<span class="str">"[UART Task] Tick: %lu\r\n"</span>, tick++);
+    <span class="fn">osDelay</span>(<span class="num">1000</span>);
+  }
+}
+
+<span class="cm">/* Tarea 3: Leer ADC cada 500ms */</span>
+<span class="kw">void</span> <span class="fn">SensorTask</span>(<span class="kw">void</span>* arg) {
+  <span class="kw">while</span>(<span class="num">1</span>) {
+    <span class="fn">HAL_ADC_Start</span>(&hadc1);
+    <span class="fn">HAL_ADC_PollForConversion</span>(&hadc1, <span class="num">50</span>);
+    <span class="kw">uint32_t</span> val = <span class="fn">HAL_ADC_GetValue</span>(&hadc1);
+    <span class="fn">printf</span>(<span class="str">"ADC: %lu\r\n"</span>, val);
+    <span class="fn">osDelay</span>(<span class="num">500</span>);
+  }
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_GPIO_Init</span>(); <span class="fn">MX_ADC1_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="cm">/* Crear tareas FreeRTOS */</span>
+  <span class="kw">const</span> osThreadAttr_t ledAttr  = {.name="LED",    .priority=osPriorityNormal};
+  <span class="kw">const</span> osThreadAttr_t uartAttr = {.name="UART",   .priority=osPriorityAboveNormal};
+  <span class="kw">const</span> osThreadAttr_t sensAttr = {.name="Sensor", .priority=osPriorityNormal};
+
+  ledTaskHandle    = <span class="fn">osThreadNew</span>(LedTask,    NULL, &ledAttr);
+  uartTaskHandle   = <span class="fn">osThreadNew</span>(UartTask,   NULL, &uartAttr);
+  sensorTaskHandle = <span class="fn">osThreadNew</span>(SensorTask, NULL, &sensAttr);
+
+  <span class="cm">/* Iniciar scheduler — NO regresa */</span>
+  <span class="fn">osKernelStart</span>();
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod9-ejemplo2">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">freertos_queue.c — Cola entre Tareas</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_rtos2')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('rtos_queue')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_rtos2"><span class="cm">/* Queue: Sensor → UART sin condición de carrera */</span>
+
+<span class="macro">#include</span> <span class="str">"queue.h"</span>
+
+<span class="kw">typedef struct</span> {
+  <span class="kw">float</span>    temperature;
+  <span class="kw">uint32_t</span> timestamp;
+} SensorData_t;
+
+QueueHandle_t sensorQueue;
+
+<span class="cm">/* Productor: lee sensor y pone en cola */</span>
+<span class="kw">void</span> <span class="fn">ProducerTask</span>(<span class="kw">void</span>* arg) {
+  SensorData_t data;
+  <span class="kw">while</span>(<span class="num">1</span>) {
+    data.temperature = <span class="fn">ReadNTC</span>();
+    data.timestamp   = <span class="fn">HAL_GetTick</span>();
+    <span class="fn">xQueueSend</span>(sensorQueue, &data, <span class="num">0</span>);
+    <span class="fn">osDelay</span>(<span class="num">250</span>);
+  }
+}
+
+<span class="cm">/* Consumidor: toma de cola y envía por UART */</span>
+<span class="kw">void</span> <span class="fn">ConsumerTask</span>(<span class="kw">void</span>* arg) {
+  SensorData_t recv;
+  <span class="kw">while</span>(<span class="num">1</span>) {
+    <span class="kw">if</span> (<span class="fn">xQueueReceive</span>(sensorQueue, &recv, portMAX_DELAY)) {
+      <span class="fn">printf</span>(<span class="str">"[%lu] Temp: %.1f °C\r\n"</span>,
+             recv.timestamp, recv.temperature);
+    }
+  }
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_GPIO_Init</span>(); <span class="fn">MX_ADC1_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+
+  sensorQueue = <span class="fn">xQueueCreate</span>(<span class="num">10</span>, <span class="kw">sizeof</span>(SensorData_t));
+
+  <span class="fn">osThreadNew</span>(ProducerTask, NULL, NULL);
+  <span class="fn">osThreadNew</span>(ConsumerTask, NULL, NULL);
+  <span class="fn">osKernelStart</span>();
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod9-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular FreeRTOS en Wokwi</div><div class="wokwi-subtitle">Wokwi soporta FreeRTOS completo</div></div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <button class="btn-export-wokwi" style="flex:1;" onclick="exportWokwi('rtos_tasks')">🧵 Multitarea</button>
+              <button class="btn-export-wokwi" style="flex:1;background:linear-gradient(135deg,#7c3aed,#5b21b6);" onclick="exportWokwi('rtos_queue')">📬 Queue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 11: USB -->
+    <div class="module-card" id="mod10">
+      <div class="module-header" onclick="toggleModule('mod10')">
+        <div class="module-icon-big" style="background: rgba(239,68,68,0.1);">📶</div>
+        <div class="module-meta">
+          <div class="module-level level-advanced">● AVANZADO — MÓDULO 10</div>
+          <div class="module-title">CAN Bus — Red Industrial</div>
+          <div class="module-desc">Comunicación robusta entre múltiples nodos STM32 para sistemas embebidos industriales, automotriz e IoT.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod10">▼</div>
+      </div>
+      <div class="module-body" id="body-mod10">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod10','ejemplo1')">📡 CAN TX/RX</button>
+          <button class="tab-btn" onclick="switchTab('mod10','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod10-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">can_bus.c — Envío y Recepción CAN</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_can')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('can_bus')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_can"><span class="cm">/* CAN1 a 500kbps — PB8=RX, PB9=TX */</span>
+<span class="cm">/* Requiere transceiver TJA1050 externo */</span>
+
+CAN_HandleTypeDef hcan;
+
+<span class="kw">void</span> <span class="fn">CAN_SendMessage</span>(<span class="kw">uint32_t</span> id, <span class="kw">uint8_t</span>* data, <span class="kw">uint8_t</span> len) {
+  CAN_TxHeaderTypeDef header;
+  <span class="kw">uint32_t</span> mailbox;
+
+  header.StdId              = id;       <span class="cm">/* ID 11-bit estándar */</span>
+  header.IDE                = CAN_ID_STD;
+  header.RTR                = CAN_RTR_DATA;
+  header.DLC                = len;       <span class="cm">/* 1-8 bytes */</span>
+  header.TransmitGlobalTime = DISABLE;
+
+  <span class="fn">HAL_CAN_AddTxMessage</span>(&hcan, &header, data, &mailbox);
+}
+
+<span class="cm">/* Filtro — aceptar todos los mensajes */</span>
+<span class="kw">void</span> <span class="fn">CAN_ConfigFilter</span>(<span class="kw">void</span>) {
+  CAN_FilterTypeDef filter;
+  filter.FilterBank           = <span class="num">0</span>;
+  filter.FilterMode           = CAN_FILTERMODE_IDMASK;
+  filter.FilterScale          = CAN_FILTERSCALE_32BIT;
+  filter.FilterIdHigh         = <span class="num">0x0000</span>;
+  filter.FilterIdLow          = <span class="num">0x0000</span>;
+  filter.FilterMaskIdHigh     = <span class="num">0x0000</span>; <span class="cm">/* Máscara = acepta todo */</span>
+  filter.FilterMaskIdLow      = <span class="num">0x0000</span>;
+  filter.FilterFIFOAssignment = CAN_RX_FIFO0;
+  filter.FilterActivation     = ENABLE;
+  <span class="fn">HAL_CAN_ConfigFilter</span>(&hcan, &filter);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_CAN_Init</span>(); <span class="fn">CAN_ConfigFilter</span>();
+  <span class="fn">HAL_CAN_Start</span>(&hcan);
+  <span class="fn">HAL_CAN_ActivateNotification</span>(&hcan, CAN_IT_RX_FIFO0_MSG_PENDING);
+
+  <span class="kw">uint8_t</span> tx_data[<span class="num">8</span>] = {<span class="num">0x01</span>, <span class="num">0x02</span>, <span class="num">0x03</span>, <span class="num">0x04</span>};
+  <span class="kw">while</span>(<span class="num">1</span>) {
+    <span class="fn">CAN_SendMessage</span>(<span class="num">0x123</span>, tx_data, <span class="num">4</span>);
+    <span class="fn">HAL_Delay</span>(<span class="num">100</span>);
+  }
+}
+
+<span class="cm">/* Callback RX */</span>
+<span class="kw">void</span> <span class="fn">HAL_CAN_RxFifo0MsgPendingCallback</span>(CAN_HandleTypeDef* hcan) {
+  CAN_RxHeaderTypeDef header;
+  <span class="kw">uint8_t</span> rx_data[<span class="num">8</span>];
+  <span class="fn">HAL_CAN_GetRxMessage</span>(hcan, CAN_RX_FIFO0, &header, rx_data);
+  <span class="fn">printf</span>(<span class="str">"CAN RX ID:0x%03lX DLC:%lu\r\n"</span>, header.StdId, header.DLC);
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod10-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular CAN Bus en Wokwi</div></div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('can_bus')">🟠 CAN Bus Multi-nodo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 11: USB -->
+    <div class="module-card" id="mod11">
+      <div class="module-header" onclick="toggleModule('mod11')">
+        <div class="module-icon-big" style="background: rgba(124,58,237,0.15);">🌐</div>
+        <div class="module-meta">
+          <div class="module-level level-expert">● EXPERTO — MÓDULO 11</div>
+          <div class="module-title">USB HID — Dispositivo de Interfaz Humana</div>
+          <div class="module-desc">Convierte el STM32 en un teclado o mouse USB reconocido por cualquier PC sin drivers adicionales.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod11">▼</div>
+      </div>
+      <div class="module-body" id="body-mod11">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod11','ejemplo1')">⌨ USB Teclado</button>
+          <button class="tab-btn" onclick="switchTab('mod11','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod11-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">usb_hid.c — STM32 como Teclado USB HID</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_usb')">📋 Copiar</button>
+                <button class="btn-small btn-wokwi" onclick="exportWokwi('usb_hid')">🟠 Abrir en Wokwi</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_usb"><span class="cm">/* USB HID Keyboard — STM32F103 (PA11=DM, PA12=DP) */</span>
+<span class="cm">/* Usar STM32CubeMX: USB → HID Device Class */</span>
+
+<span class="macro">#include</span> <span class="str">"usbd_hid.h"</span>
+
+<span class="kw">extern</span> USBD_HandleTypeDef hUsbDeviceFS;
+
+<span class="cm">/* Estructura de reporte HID Teclado */</span>
+<span class="kw">typedef struct</span> {
+  <span class="kw">uint8_t</span> modifier; <span class="cm">/* Ctrl, Shift, Alt */</span>
+  <span class="kw">uint8_t</span> reserved;
+  <span class="kw">uint8_t</span> keycode[<span class="num">6</span>]; <span class="cm">/* Hasta 6 teclas */</span>
+} KeyboardReport_t;
+
+<span class="kw">void</span> <span class="fn">USB_PressKey</span>(<span class="kw">uint8_t</span> key, <span class="kw">uint8_t</span> mod) {
+  KeyboardReport_t report = {<span class="num">0</span>};
+  report.modifier   = mod;
+  report.keycode[<span class="num">0</span>] = key;
+
+  <span class="cm">/* Enviar tecla presionada */</span>
+  <span class="fn">USBD_HID_SendReport</span>(&hUsbDeviceFS,
+                      (<span class="kw">uint8_t</span>*)&report, <span class="kw">sizeof</span>(report));
+  <span class="fn">HAL_Delay</span>(<span class="num">10</span>);
+
+  <span class="cm">/* Enviar tecla liberada */</span>
+  report.modifier   = <span class="num">0</span>;
+  report.keycode[<span class="num">0</span>] = <span class="num">0</span>;
+  <span class="fn">USBD_HID_SendReport</span>(&hUsbDeviceFS,
+                      (<span class="kw">uint8_t</span>*)&report, <span class="kw">sizeof</span>(report));
+  <span class="fn">HAL_Delay</span>(<span class="num">10</span>);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+  <span class="fn">MX_USB_DEVICE_Init</span>();
+  <span class="fn">MX_GPIO_Init</span>();
+
+  <span class="fn">HAL_Delay</span>(<span class="num">2000</span>); <span class="cm">/* Esperar enumeración USB */</span>
+
+  <span class="kw">while</span> (<span class="num">1</span>) {
+    <span class="kw">if</span> (<span class="fn">HAL_GPIO_ReadPin</span>(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET) {
+      <span class="cm">/* Escribir "Hello STM32!" */</span>
+      <span class="fn">USB_PressKey</span>(<span class="num">0x0B</span>, <span class="num">0x02</span>); <span class="cm">/* H mayúscula */</span>
+      <span class="fn">USB_PressKey</span>(<span class="num">0x08</span>, <span class="num">0x00</span>); <span class="cm">/* e */</span>
+      <span class="fn">USB_PressKey</span>(<span class="num">0x0F</span>, <span class="num">0x00</span>); <span class="cm">/* l */</span>
+      <span class="fn">HAL_Delay</span>(<span class="num">500</span>);
+    }
+    <span class="fn">HAL_Delay</span>(<span class="num">10</span>);
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod11-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular USB HID</div><div class="wokwi-subtitle">Wokwi soporta simulación USB HID básica</div></div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('usb_hid')">🟠 USB HID Keyboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 12: BOOTLOADER -->
+    <div class="module-card" id="mod12">
+      <div class="module-header" onclick="toggleModule('mod12')">
+        <div class="module-icon-big" style="background: rgba(239,68,68,0.12);">🔒</div>
+        <div class="module-meta">
+          <div class="module-level level-expert">● EXPERTO — MÓDULO 12</div>
+          <div class="module-title">Custom Bootloader & OTA Updates</div>
+          <div class="module-desc">Diseña un bootloader personalizado para actualizar firmware vía UART/USB sin programador externo. Proyectos de producción.</div>
+        </div>
+        <div class="module-toggle" id="toggle-mod12">▼</div>
+      </div>
+      <div class="module-body" id="body-mod12">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mod12','teoria')">📖 Mapa Flash</button>
+          <button class="tab-btn" onclick="switchTab('mod12','ejemplo1')">⚡ Jump App</button>
+          <button class="tab-btn" onclick="switchTab('mod12','wokwi')">🟠 Wokwi</button>
+        </div>
+        <div class="tab-panel active" id="mod12-teoria">
+          <div class="theory-content">
+            <p>Un bootloader personalizado ocupa los primeros sectores de la Flash y, al inicio, decide si ejecutar la aplicación principal o entrar en modo de actualización. Es esencial para productos que necesitan actualizaciones en campo.</p>
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4>Flash STM32F103</h4>
+                <p>64KB total. Bootloader: 0x08000000–0x08003FFF (16KB). App: 0x08004000–0x0800FFFF (48KB).</p>
+              </div>
+              <div class="concept-card">
+                <h4>Vector Table Remap</h4>
+                <p>La aplicación debe reubicar su vector table al inicio de la App: SCB->VTOR = 0x08004000. Crítico para que las interrupciones funcionen.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod12-ejemplo1">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">bootloader.c — Jump a Aplicación</span>
+              <div class="code-actions">
+                <button class="btn-small" onclick="copyCode('code_boot')">📋 Copiar</button>
+              </div>
+            </div>
+            <div class="code-body"><pre id="code_boot"><span class="cm">/* Bootloader mínimo — verifica y salta a la app */</span>
+<span class="macro">#define</span> APP_START_ADDR  <span class="num">0x08004000UL</span>
+<span class="macro">#define</span> BOOT_KEY_ADDR   <span class="num">0x20000000UL</span>  <span class="cm">/* RAM: flag de booteo */</span>
+<span class="macro">#define</span> BOOT_KEY        <span class="num">0xDEADBEEF</span>
+
+<span class="kw">typedef void</span> (*pFunction)(<span class="kw">void</span>);
+
+<span class="kw">void</span> <span class="fn">JumpToApplication</span>(<span class="kw">void</span>) {
+  <span class="kw">uint32_t</span> app_stack  = *(<span class="kw">volatile uint32_t</span>*)APP_START_ADDR;
+  <span class="kw">uint32_t</span> app_reset  = *(<span class="kw">volatile uint32_t</span>*)(APP_START_ADDR + <span class="num">4</span>);
+
+  <span class="cm">/* Verificar que la app es válida */</span>
+  <span class="kw">if</span> ((app_stack & <span class="num">0x2FFE0000</span>) != <span class="num">0x20000000</span>) {
+    <span class="fn">printf</span>(<span class="str">"No app found!\r\n"</span>); <span class="kw">return</span>;
+  }
+
+  <span class="fn">printf</span>(<span class="str">"Jumping to app @ 0x%08lX\r\n"</span>, app_reset);
+  <span class="fn">HAL_Delay</span>(<span class="num">100</span>);
+
+  <span class="cm">/* Deshabilitar todas las interrupciones */</span>
+  <span class="fn">__disable_irq</span>();
+  <span class="fn">HAL_RCC_DeInit</span>();
+  <span class="fn">HAL_DeInit</span>();
+
+  <span class="cm">/* Reubicar vector table */</span>
+  SCB->VTOR = APP_START_ADDR;
+
+  <span class="cm">/* Configurar stack pointer y saltar */</span>
+  __set_MSP(app_stack);
+  pFunction jump = (pFunction)app_reset;
+  <span class="fn">jump</span>();
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+  <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+
+  <span class="kw">uint32_t</span> boot_key = *(<span class="kw">volatile uint32_t</span>*)BOOT_KEY_ADDR;
+
+  <span class="kw">if</span> (boot_key == BOOT_KEY) {
+    <span class="cm">/* Flag de actualización — entrar en modo DFU */</span>
+    *(<span class="kw">volatile uint32_t</span>*)BOOT_KEY_ADDR = <span class="num">0</span>;
+    <span class="fn">printf</span>(<span class="str">"Modo actualización...\r\n"</span>);
+    <span class="cm">/* Implementar protocolo YMODEM/XMODEM aquí */</span>
+  } <span class="kw">else</span> {
+    <span class="cm">/* Arranque normal — saltar a la app */</span>
+    <span class="fn">JumpToApplication</span>();
+  }
+}</pre></div>
+          </div>
+        </div>
+        <div class="tab-panel" id="mod12-wokwi">
+          <div class="wokwi-panel">
+            <div class="wokwi-header">
+              <div class="wokwi-logo">W</div>
+              <div><div class="wokwi-title">Simular Bootloader</div><div class="wokwi-subtitle">Simulación de salto a aplicación</div></div>
+            </div>
+            <button class="btn-export-wokwi" onclick="exportWokwi('bootloader')">🟠 Bootloader Demo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PINOUT TABLE -->
+    <div class="module-card" id="pinout">
+      <div class="module-header" onclick="toggleModule('pinout')">
+        <div class="module-icon-big" style="background:rgba(0,212,255,0.1);">📌</div>
+        <div class="module-meta">
+          <div class="module-level" style="color:var(--accent);">● REFERENCIA RÁPIDA</div>
+          <div class="module-title">Pinout STM32F103C8T6 (Blue Pill)</div>
+          <div class="module-desc">Mapa completo de pines, funciones alternativas y voltajes del microcontrolador más popular para aprendizaje.</div>
+        </div>
+        <div class="module-toggle" id="toggle-pinout">▼</div>
+      </div>
+      <div class="module-body" id="body-pinout">
+        <table class="pin-table">
+          <thead>
+            <tr><th>Pin</th><th>Nombre</th><th>Función Principal</th><th>Alt. Function</th><th>Voltaje</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="pin-name">PA0</td><td>WKUP</td><td class="pin-func">ADC1_IN0 / EXTI0</td><td>TIM2_CH1, UART4_TX</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA1</td><td>—</td><td class="pin-func">ADC1_IN1 / EXTI1</td><td>TIM2_CH2, UART4_RX</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA2</td><td>—</td><td class="pin-func">ADC1_IN2 / EXTI2</td><td>TIM2_CH3, USART2_TX</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA3</td><td>—</td><td class="pin-func">ADC1_IN3 / EXTI3</td><td>TIM2_CH4, USART2_RX</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA4</td><td>—</td><td class="pin-func">ADC1_IN4 / SPI1_NSS</td><td>DAC1_OUT, USART2_CK</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA5</td><td>—</td><td class="pin-func">ADC1_IN5 / SPI1_SCK</td><td>DAC2_OUT, TIM8_CH1N</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA6</td><td>—</td><td class="pin-func">ADC1_IN6 / SPI1_MISO</td><td>TIM3_CH1, TIM8_BKIN</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA7</td><td>—</td><td class="pin-func">ADC1_IN7 / SPI1_MOSI</td><td>TIM3_CH2, TIM8_CH1N</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA9</td><td>—</td><td class="pin-func">USART1_TX</td><td>TIM1_CH2, CAN_TX</td><td class="pin-volt">5V tol.</td></tr>
+            <tr><td class="pin-name">PA10</td><td>—</td><td class="pin-func">USART1_RX</td><td>TIM1_CH3, CAN_RX</td><td class="pin-volt">5V tol.</td></tr>
+            <tr><td class="pin-name">PA11</td><td>—</td><td class="pin-func">USB_DM / CAN_RX</td><td>TIM1_CH4, USART1_CTS</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PA12</td><td>—</td><td class="pin-func">USB_DP / CAN_TX</td><td>TIM1_ETR, USART1_RTS</td><td class="pin-volt">3.3V</td></tr>
+            <tr><td class="pin-name">PB6</td><td>—</td><td class="pin-func">I2C1_SCL</td><td>TIM4_CH1, USART1_TX</td><td class="pin-volt">5V tol.</td></tr>
+            <tr><td class="pin-name">PB7</td><td>—</td><td class="pin-func">I2C1_SDA</td><td>TIM4_CH2, USART1_RX</td><td class="pin-volt">5V tol.</td></tr>
+            <tr><td class="pin-name">PB8</td><td>—</td><td class="pin-func">I2C1_SCL / CAN_RX</td><td>TIM4_CH3, SDIO_D4</td><td class="pin-volt">5V tol.</td></tr>
+            <tr><td class="pin-name">PB9</td><td>—</td><td class="pin-func">I2C1_SDA / CAN_TX</td><td>TIM4_CH4, SDIO_D5</td><td class="pin-volt">5V tol.</td></tr>
+            <tr><td class="pin-name">PC13</td><td>LED</td><td class="pin-func">GPIO (LED onboard)</td><td>TAMPER-RTC</td><td class="pin-volt">3.3V</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="module-card" id="resources">
+      <div class="module-header" onclick="toggleModule('resources')">
+        <div class="module-icon-big" style="background:rgba(16,185,129,0.1);">📚</div>
+        <div class="module-meta">
+          <div class="module-level" style="color:var(--green);">● RECURSOS</div>
+          <div class="module-title">Herramientas & Referencias</div>
+          <div class="module-desc">Todo lo que necesitas para desarrollar con STM32 de forma profesional.</div>
+        </div>
+        <div class="module-toggle" id="toggle-resources">▼</div>
+      </div>
+      <div class="module-body" id="body-resources">
+        <div class="concept-grid">
+          <div class="concept-card">
+            <h4>🛠 STM32CubeIDE</h4>
+            <p>IDE oficial de ST. Incluye HAL drivers, configurador gráfico de pines (.ioc), debugger JTAG/SWD y generación automática de código.</p>
+          </div>
+          <div class="concept-card">
+            <h4>🟠 Wokwi Simulator</h4>
+            <p>Simulador online gratuito para STM32, Arduino, ESP32. Soporta FreeRTOS, I2C, SPI, UART, PWM y osciloscopo virtual.</p>
+          </div>
+          <div class="concept-card">
+            <h4>📖 Reference Manual</h4>
+            <p>RM0008 — Manual de referencia oficial del STM32F103. Describe todos los registros y periféricos al nivel de bits.</p>
+          </div>
+          <div class="concept-card">
+            <h4>⚡ STM32CubeMX</h4>
+            <p>Configurador gráfico independiente. Genera código de inicialización HAL para cualquier microcontrolador STM32.</p>
+          </div>
+          <div class="concept-card">
+            <h4>🔧 OpenOCD + GDB</h4>
+            <p>Herramienta open-source para programar y depurar STM32 con ST-Link, J-Link o CMSIS-DAP desde línea de comandos.</p>
+          </div>
+          <div class="concept-card">
+            <h4>📦 HAL Library</h4>
+            <p>Hardware Abstraction Layer de ST. APIs de alto nivel portables entre familias STM32. Disponible en GitHub: STM32CubeF1.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>STM32 Academy — Curso Completo con Simulador Wokwi | Todos los ejemplos probados en STM32F103C8T6 (Blue Pill)</p>
+  <p style="margin-top:6px; color:#1e3a5f;">Hecho con ❤ para la comunidad de makers y desarrolladores embebidos</p>
+</footer>
+
+<!-- MODAL WOKWI -->
+<div class="modal-overlay" id="wokwiModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="font-size:18px;">🟠 Exportar a Wokwi</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// Toggle modules
+function toggleModule(id) {
+  const body = document.getElementById('body-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (toggle) toggle.classList.toggle('open', !isOpen);
+}
+
+// Switch tabs
+function switchTab(mod, tab) {
+  const parent = document.getElementById('body-' + mod);
+  parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById(mod + '-' + tab);
+  if (panel) panel.classList.add('active');
+  const btns = parent.querySelectorAll('.tab-btn');
+  const tabNames = ['teoria','ejemplo1','ejemplo2','wokwi'];
+  const panels = parent.querySelectorAll('.tab-panel');
+  panels.forEach((p, i) => { if(p.id === mod+'-'+tab) btns[i] && btns[i].classList.add('active'); });
+}
+
+// Copy code
+function copyCode(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Código copiado al portapapeles ✓');
+  });
+}
+
+// Wokwi projects data
+const wokwiProjects = {
+  'gpio_blink': {
+    name: 'GPIO LED Blink',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: '{"version":1,"author":"STM32 Academy","editor":"wokwi","parts":[{"type":"wokwi-stm32-blue-pill","id":"mcu","top":0,"left":0},{"type":"wokwi-led","id":"led1","top":80,"left":-60,"attrs":{"color":"red"}},{"type":"wokwi-resistor","id":"r1","top":80,"left":-30,"attrs":{"value":"220"}}],"connections":[["mcu:PA5","r1:2","green",[]],["r1:1","led1:A","green",[]],["led1:K","mcu:GND.1","black",[]]]}',
+    description: 'STM32F103 con LED rojo en PA5 y resistencia 220Ω'
+  },
+  'gpio_button': {
+    name: 'Botón + LED',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'Incluye: botón en PC13, LED en PA5, pull-up interno activado',
+    description: 'Lee botón en PC13 (pull-up) y controla LED en PA5'
+  },
+  'pwm_led': {
+    name: 'PWM Fade LED',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'TIM3 Canal 1 en PA6 con LED y resistencia 100Ω',
+    description: 'Efecto fade en LED usando PWM 1kHz en TIM3'
+  },
+  'pwm_servo': {
+    name: 'Control Servo SG90',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'TIM2 Canal 1 en PA0 conectado a servo SG90',
+    description: 'Posiciona servo a 0°, 90°, 180° ciclicamente'
+  },
+  'uart_debug': {
+    name: 'UART Debug Printf',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'USART1 (PA9/PA10) conectado a terminal serie virtual',
+    description: 'Envía datos de debug a 115200 baud vía UART1'
+  },
+  'uart_rx': {
+    name: 'UART RX Interrupción',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'USART1 modo eco — recibe y retransmite cada carácter',
+    description: 'Recepción UART no bloqueante con callback de interrupción'
+  },
+  'adc_temp': {
+    name: 'Temperatura NTC 10K',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'ADC1 Canal 0 en PA0 con potenciómetro simulando NTC',
+    description: 'Lee temperatura NTC usando Steinhart-Hart simplificada'
+  },
+  'adc_ldr': {
+    name: 'Sensor LDR',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'LDR en PA1 con divisor de tensión, LED en PA5',
+    description: 'Enciende LED automáticamente cuando detecta oscuridad'
+  },
+  'i2c_bme280': {
+    name: 'BME280 Temperatura/Humedad',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'I2C1 (PB6/PB7) conectado a BME280 virtual',
+    description: 'Lee temperatura, humedad y presión vía I2C a 400kHz'
+  },
+  'i2c_oled': {
+    name: 'OLED SSD1306',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'Display OLED 128x64 en I2C1 (PB6=SCL, PB7=SDA)',
+    description: 'Muestra texto y gráficos en OLED vía I2C'
+  },
+  'spi_flash': {
+    name: 'W25Q64 Flash SPI',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'SPI1 conectado a W25Q64: PA5=SCK PA6=MISO PA7=MOSI PA4=CS',
+    description: 'Lee Device ID de memoria flash SPI W25Q64'
+  },
+  'dma_adc': {
+    name: 'ADC Multi-canal DMA',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: '4 potenciómetros en PA0-PA3, DMA transfiere a buffer',
+    description: 'Lee 4 canales ADC simultáneamente con DMA circular'
+  },
+  'exti_button': {
+    name: 'EXTI Botón Interrupción',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'Botón en PA0 con EXTI0, LED en PC13',
+    description: 'Cuenta pulsaciones con debounce por interrupción'
+  },
+  'rtos_tasks': {
+    name: 'FreeRTOS Multitarea',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: '3 tareas: LED, UART y ADC ejecutándose en paralelo',
+    description: 'Demuestra scheduling preemptivo de FreeRTOS'
+  },
+  'rtos_queue': {
+    name: 'FreeRTOS Queue',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'Productor ADC → Queue → Consumidor UART',
+    description: 'Comunicación thread-safe entre tareas con xQueue'
+  },
+  'can_bus': {
+    name: 'CAN Bus Multi-nodo',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: '2x STM32 conectados vía CAN con transceivers TJA1050',
+    description: 'Envío y recepción de tramas CAN a 500kbps'
+  },
+  'usb_hid': {
+    name: 'USB HID Keyboard',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'PA11/PA12 = USB D-/D+, botón en PA0 envía teclas',
+    description: 'STM32 como teclado USB HID enumerado por el PC'
+  },
+  'bootloader': {
+    name: 'Bootloader Demo',
+    url: 'https://wokwi.com/projects/new/stm32f103c8',
+    diagram: 'Flash dividida: 0x08000000 bootloader + 0x08004000 app',
+    description: 'Bootloader mínimo que verifica y salta a la aplicación'
+  }
+};
+
+function exportWokwi(projectKey) {
+  const p = wokwiProjects[projectKey];
+  if (!p) return;
+
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <div style="margin-bottom:1.5rem;">
+      <h3 style="color:var(--accent2); font-size:16px; margin-bottom:8px;">📦 ${p.name}</h3>
+      <p style="color:var(--text2); font-size:13px; line-height:1.6;">${p.description}</p>
+    </div>
+
+    <div style="background:#050d1a; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
+      <div style="font-size:11px; color:var(--text3); font-family:var(--mono); margin-bottom:8px;">DIAGRAMA DEL CIRCUITO</div>
+      <p style="font-size:12px; color:var(--text2); font-family:var(--mono);">${p.diagram}</p>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <p style="font-size:12px; color:var(--text3); margin-bottom:12px;">El proyecto se abrirá en Wokwi. Haz clic en ▶ Play para iniciar la simulación.</p>
+      <a href="${p.url}" target="_blank" style="display:block; width:100%; padding:12px; background:linear-gradient(135deg,#ff6b35,#ff4500); border:none; border-radius:8px; color:#fff; font-size:14px; font-weight:700; text-align:center; text-decoration:none; cursor:pointer;">
+        🟠 Abrir en Wokwi Simulator →
+      </a>
+    </div>
+
+    <div style="background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.2); border-radius:8px; padding:12px;">
+      <p style="font-size:11px; color:var(--accent); font-family:var(--mono);">💡 PASOS EN WOKWI:</p>
+      <ol style="font-size:12px; color:var(--text2); margin-top:8px; padding-left:20px; line-height:2;">
+        <li>Se abre con el circuito pre-configurado</li>
+        <li>El código está en el editor de la derecha</li>
+        <li>Presiona ▶ para compilar y simular</li>
+        <li>Usa el terminal serial para ver la salida UART</li>
+      </ol>
+    </div>
+  `;
+  document.getElementById('wokwiModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('wokwiModal').classList.remove('open');
+}
+
+// Close modal on overlay click
+document.getElementById('wokwiModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.textContent = msg;
+  toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#10b981;color:#fff;padding:12px 20px;border-radius:8px;font-family:Space Mono;font-size:13px;z-index:9999;animation:fadeIn 0.3s ease;';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+function scrollToSection(id) {
+  document.getElementById(id) && document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function scrollToModule(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+    // Open it
+    const body = document.getElementById('body-' + id);
+    const toggle = document.getElementById('toggle-' + id);
+    if (body && !body.classList.contains('open')) {
+      body.classList.add('open');
+      if (toggle) toggle.classList.add('open');
+    }
+    // Update sidebar active
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    // match by onclick
+  }
+}
+
+// Progress bar
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+});
+
+// Fade-in animation
+const style = document.createElement('style');
+style.textContent = '@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
